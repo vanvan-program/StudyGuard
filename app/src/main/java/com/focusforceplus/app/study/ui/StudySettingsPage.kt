@@ -30,7 +30,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -67,32 +67,28 @@ internal fun SettingsPage(
     onUsage: () -> Unit,
     onAccessibility: () -> Unit,
     onNotifications: () -> Unit,
+    sessionActive: Boolean,
     onLegacy: () -> Unit,
     onReplaySpotlight: () -> Unit = {},
 ) {
-    val stored by viewModel.profile.collectAsState()
-    val apps by viewModel.apps.collectAsState()
-    val appsLoading by viewModel.appsLoading.collectAsState()
-    val usage by viewModel.usageGranted.collectAsState()
-    val connected by viewModel.runtime.accessibilityConnected.collectAsState()
-    val notifications by viewModel.notificationsEnabled.collectAsState()
-    val session by viewModel.runtime.current.collectAsState()
-    val busy by viewModel.busy.collectAsState()
+    val stored by viewModel.profile.collectAsStateWithLifecycle()
+    val apps by viewModel.apps.collectAsStateWithLifecycle()
+    val appsLoading by viewModel.appsLoading.collectAsStateWithLifecycle()
+    val usage by viewModel.usageGranted.collectAsStateWithLifecycle()
+    val connected by viewModel.runtime.accessibilityConnected.collectAsStateWithLifecycle()
+    val notifications by viewModel.notificationsEnabled.collectAsStateWithLifecycle()
+    val busy by viewModel.busy.collectAsStateWithLifecycle()
     val colors = StudyTheme.colors
     val profile = stored ?: StudyProfile()
     var check by rememberSaveable(stored?.checkMinutes) { mutableStateOf(profile.checkMinutes.toString()) }
     var choosing by rememberSaveable { mutableStateOf<String?>(null) }
     var accessibilityDisclosure by rememberSaveable { mutableStateOf(false) }
-    val pendingRestore by viewModel.restorePreview.collectAsState()
+    val pendingRestore by viewModel.restorePreview.collectAsStateWithLifecycle()
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         uri?.let(viewModel::exportBackup)
     }
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         uri?.let(viewModel::previewBackup)
-    }
-
-    LaunchedEffect(Unit) {
-        viewModel.ensureAppsLoaded()
     }
 
     LaunchedEffect(choosing) {
@@ -166,15 +162,15 @@ internal fun SettingsPage(
                 )
             }
         }
-        item { StudyUpdatePanel(sessionActive = session != null) }
+        item { StudyUpdatePanel(sessionActive = sessionActive) }
         item { GroupLabel("数据与 AI") }
         item {
             StudyPanel(contentPadding = PaddingValues(0.dp)) {
                 PanelRow(
                     title = "重新播放新手引导",
-                    description = if (session != null) "结束当前学习后可重新播放；不影响已保存的学习数据。"
+                    description = if (sessionActive) "结束当前学习后可重新播放；不影响已保存的学习数据。"
                     else "再次显示学习页的 3 步聚光灯引导，不影响已保存的学习数据。",
-                    onClick = if (session != null) null else onReplaySpotlight,
+                    onClick = if (sessionActive) null else onReplaySpotlight,
                 )
                 PanelRow(
                     title = "导出完整学习备份",
@@ -186,9 +182,9 @@ internal fun SettingsPage(
                 )
                 PanelRow(
                     title = "从本地备份恢复",
-                    description = if (session != null) "结束当前学习后才能恢复备份。" else "会覆盖当前 StudyGuard 学习数据。",
+                    description = if (sessionActive) "结束当前学习后才能恢复备份。" else "会覆盖当前 StudyGuard 学习数据。",
                     last = true,
-                    onClick = if (busy || session != null) null else ({
+                    onClick = if (busy || sessionActive) null else ({
                         importLauncher.launch(arrayOf("application/json", "text/plain", "application/octet-stream"))
                     }),
                 )
@@ -403,8 +399,10 @@ private fun AppChooser(
                         }
                     }
                 }
-                val filtered = orderedApps.filter {
-                    it.appName.contains(search, true) || it.packageName.contains(search, true)
+                val filtered = remember(orderedApps, search) {
+                    if (search.isEmpty()) orderedApps else orderedApps.filter {
+                        it.appName.contains(search, true) || it.packageName.contains(search, true)
+                    }
                 }
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(top = 6.dp),

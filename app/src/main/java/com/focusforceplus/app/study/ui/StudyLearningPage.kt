@@ -20,7 +20,10 @@ import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.structuralEqualityPolicy
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -37,6 +40,7 @@ import com.focusforceplus.app.study.core.packageSet
 import com.focusforceplus.app.study.core.remainingDurationLabel
 import com.focusforceplus.app.study.core.studyDurationLabel
 import com.focusforceplus.app.study.core.suggestedStudySubjects
+import com.focusforceplus.app.study.data.StudySession
 import com.focusforceplus.app.study.data.StudyTask
 import java.time.LocalDate
 
@@ -63,17 +67,23 @@ internal fun LearningPage(
     onPlan: () -> Unit,
     onSettings: () -> Unit,
     listState: LazyListState = rememberLazyListState(),
-    anchors: SpotlightAnchorState = remember { SpotlightAnchorState() },
+    anchors: SpotlightAnchorState? = null,
 ) {
-    val session by viewModel.runtime.current.collectAsState()
-    val linkedTaskId by viewModel.runtime.linkedTaskId.collectAsState()
-    val status by viewModel.runtime.status.collectAsState()
-    val profile by viewModel.profile.collectAsState()
-    val tasks by viewModel.tasks.collectAsState()
-    val feedback by viewModel.sessionFeedback.collectAsState()
-    val taskTimes by viewModel.taskStudyTimes.collectAsState()
-    val usage by viewModel.usageGranted.collectAsState()
-    val accessibility by viewModel.runtime.accessibilityConnected.collectAsState()
+    val session = viewModel.runtime.current.collectAsStateWithLifecycle()
+    val details by remember(session) {
+        derivedStateOf(structuralEqualityPolicy()) {
+            session.value?.let {
+                LearningSessionDetails(it.id, it.subject, it.state, it.blockedPackages, it.allowedPackages, it.checkMinutes)
+            }
+        }
+    }
+    val linkedTaskId by viewModel.runtime.linkedTaskId.collectAsStateWithLifecycle()
+    val status by viewModel.runtime.status.collectAsStateWithLifecycle()
+    val profile by viewModel.profile.collectAsStateWithLifecycle()
+    val tasks by viewModel.tasks.collectAsStateWithLifecycle()
+    val feedback by viewModel.sessionFeedback.collectAsStateWithLifecycle()
+    val usage by viewModel.usageGranted.collectAsStateWithLifecycle()
+    val accessibility by viewModel.runtime.accessibilityConnected.collectAsStateWithLifecycle()
     val colors = StudyTheme.colors
     val todayStr = LocalDate.now().toString()
     val subject = draft.subject
@@ -82,9 +92,11 @@ internal fun LearningPage(
     var reason by rememberSaveable { mutableStateOf("") }
     var progress by rememberSaveable { mutableStateOf("") }
 
-    val current = session
-    val selectedCount = packageSet(current?.blockedPackages ?: profile?.blockedPackages.orEmpty()).size
-    val learningCount = packageSet(current?.allowedPackages ?: profile?.allowedPackages.orEmpty()).size
+    val current = details
+    val blocked = current?.blockedPackages ?: profile?.blockedPackages.orEmpty()
+    val allowed = current?.allowedPackages ?: profile?.allowedPackages.orEmpty()
+    val selectedCount = remember(blocked) { packageSet(blocked).size }
+    val learningCount = remember(allowed) { packageSet(allowed).size }
     val todayPendingTasks = remember(tasks, todayStr) {
         tasks.filter { it.day == todayStr && !it.isCompleted }
     }
@@ -96,6 +108,9 @@ internal fun LearningPage(
         )
     }
     val selectedTask = draft.taskId?.let { id -> tasks.firstOrNull { it.id == id && !it.isCompleted } }
+    val taskTimes = if (current == null && (selectedTask != null || todayPendingTasks.isNotEmpty())) {
+        viewModel.taskStudyTimes.collectAsStateWithLifecycle().value
+    } else emptyMap()
     val addingTime = selectedTask != null && (taskTimes[selectedTask.id] ?: 0L) >= selectedTask.plannedMinutes * 60_000L
 
     PageList(state = listState, modifier = Modifier.testTag("study-learning-list")) {
@@ -294,20 +309,7 @@ internal fun LearningPage(
             val sessionDistractions = sessionFeedback?.distractions ?: 0
             item {
                 StudyPanel {
-                    Text("已记录有效学习", style = MaterialTheme.typography.labelSmall, color = colors.muted)
-                    HeroDuration(timeLabel(current.effectiveMs), modifier = Modifier.padding(top = 2.dp))
-                    Text(
-                        "目标 ${current.targetMs / 60_000} 分钟 · " +
-                            "${remainingDurationLabel(current.effectiveMs, current.targetMs)} · " +
-                            "${if (current.mode == "PAPER") "纸质书" else "手机"}学习",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = colors.muted,
-                        modifier = Modifier.padding(top = 4.dp),
-                    )
-                    ProgressBar(
-                        fraction = (current.effectiveMs.toFloat() / current.targetMs.coerceAtLeast(1)),
-                        modifier = Modifier.padding(top = 12.dp),
-                    )
+                    SessionTimer(session, current.id)
                     Text(
                         buildString {
                             append("受限应用访问 $sessionDistractions 次")
@@ -406,6 +408,35 @@ internal fun LearningPage(
         }
         item { Spacer(Modifier.height(4.dp)) }
     }
+}
+
+private data class LearningSessionDetails(
+    val id: String,
+    val subject: String,
+    val state: String,
+    val blockedPackages: String,
+    val allowedPackages: String,
+    val checkMinutes: Int,
+)
+
+@Composable
+private fun SessionTimer(session: State<StudySession?>, sessionId: String) {
+    val current = session.value?.takeIf { it.id == sessionId } ?: return
+    val colors = StudyTheme.colors
+    Text("已记录有效学习", style = MaterialTheme.typography.labelSmall, color = colors.muted)
+    HeroDuration(timeLabel(current.effectiveMs), modifier = Modifier.padding(top = 2.dp))
+    Text(
+        "目标 ${current.targetMs / 60_000} 分钟 · " +
+            "${remainingDurationLabel(current.effectiveMs, current.targetMs)} · " +
+            "${if (current.mode == "PAPER") "纸质书" else "手机"}学习",
+        style = MaterialTheme.typography.bodySmall,
+        color = colors.muted,
+        modifier = Modifier.padding(top = 4.dp),
+    )
+    ProgressBar(
+        fraction = (current.effectiveMs.toFloat() / current.targetMs.coerceAtLeast(1)),
+        modifier = Modifier.padding(top = 12.dp),
+    )
 }
 
 private fun timeLabel(milliseconds: Long): String {

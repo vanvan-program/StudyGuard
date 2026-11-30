@@ -5,6 +5,7 @@ import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.room.Room
+import androidx.room.withTransaction
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.focusforceplus.app.data.db.AppDatabase
@@ -28,6 +29,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 import org.junit.Assert.*
@@ -35,6 +37,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
 import java.util.UUID
+import java.util.concurrent.Executor
+import java.util.concurrent.atomic.AtomicInteger
 
 @RunWith(AndroidJUnit4::class)
 class StudyPersistenceTest {
@@ -348,6 +352,59 @@ class StudyPersistenceTest {
             repository.toggleTask(id)
             assertTrue(summary().contains("任务 0/1"))
         } finally { database.close() }
+    }
+
+    @Test fun runningStatisticsCoalescesHistoryReadsAndFlushesOnPause() = runBlocking {
+        val historyReads = AtomicInteger()
+        val database = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java)
+            .setQueryCallback({ sql, _ ->
+                val query = sql.trim().lowercase()
+                if (query.startsWith("select ") && " from study_segments" in query && " where " !in query) {
+                    historyReads.incrementAndGet()
+                }
+            }, Executor { it.run() }).build()
+        val store = androidx.lifecycle.ViewModelStore()
+        val main = InstrumentationRegistry.getInstrumentation()
+        try {
+            val active = session()
+            val runtime = StudyRuntime(context).apply {
+                serviceAlive = true
+                current.value = active
+            }
+            val repository = StudyRepository(database, runtime, OfflineStudyAiProvider())
+            repository.dao.saveSession(active)
+            lateinit var model: StudyViewModel
+            main.runOnMainSync {
+                model = StudyViewModel(context, repository, runtime, InstalledAppsHelper(context))
+                store.put("statistics", model)
+            }
+            val subscription = model.statistics.launchIn(this)
+            try {
+                withTimeout(10_000) { model.statistics.first { it != null } }
+                val initial = historyReads.get()
+                assertTrue("Expected an initial segment query", initial > 0)
+                val day = java.time.LocalDate.now().toString()
+                val segment = StudySegment(1, active.id, active.subject, day, 1_000, 1_000, "TEST")
+                val checkpoints = 8
+                repeat(checkpoints) { index ->
+                    val duration = (index + 1) * 1_000L
+                    database.withTransaction {
+                        if (index == 0) repository.dao.insertSegments(listOf(segment))
+                        else repository.dao.updateSegment(segment.copy(durationMs = duration))
+                        repository.dao.saveSession(active.copy(effectiveMs = duration))
+                    }
+                    delay(200)
+                }
+                runtime.current.value = active.copy(state = "PAUSED")
+                withTimeout(3_000) { model.statistics.first { it?.totalMs == checkpoints * 1_000L } }
+                val extraReads = historyReads.get() - initial
+                android.util.Log.i("StudyStatisticsQA", "checkpoints=$checkpoints historyReads=$extraReads totalMs=${model.statistics.value?.totalMs}")
+                assertTrue("Unexpected segment history reads: $extraReads for $checkpoints checkpoints", extraReads in 1 until checkpoints)
+            } finally { subscription.cancel() }
+        } finally {
+            main.runOnMainSync { store.clear() }
+            database.close()
+        }
     }
 
     @Test fun invalidPlanLeavesStoredInputsAndBlocksPreviousDraft() = runBlocking {

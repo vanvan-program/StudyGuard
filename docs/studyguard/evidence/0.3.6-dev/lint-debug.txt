@@ -1,4 +1,4 @@
-D:\ai\项目\01_应用开发\StudyGuard\app-source\app\build.gradle.kts:20: Warning: Not targeting the latest versions of Android; compatibility modes apply. Consider testing and updating this version. Consult the android.os.Build.VERSION_CODES javadoc for details. [OldTargetApi]
+app/build.gradle.kts:20: Warning: Not targeting the latest versions of Android; compatibility modes apply. Consider testing and updating this version. Consult the android.os.Build.VERSION_CODES javadoc for details. [OldTargetApi]
         targetSdk = 36
         ~~~~~~~~~~~~~~
 
@@ -13,26 +13,26 @@ D:\ai\项目\01_应用开发\StudyGuard\app-source\app\build.gradle.kts:20: Warn
    test your app to make sure everything works correctly. You may want to
    consult the compatibility notes to see what changes apply to each version
    you are adding support for:
-   https://developer.android.com/reference/android/os/Build.VERSION_CODES.html
+   http<LOCAL_PATH>
    as well as follow this guide:
-   https://developer.android.com/distribute/best-practices/develop/target-sdk.
+   http<LOCAL_PATH>
    html
 
-   https://developer.android.com/distribute/best-practices/develop/target-sdk.html
+   http<LOCAL_PATH>
 
-D:\ai\项目\01_应用开发\StudyGuard\app-source\app\src\main\AndroidManifest.xml:105: Warning: Attribute showWhenLocked is only used in API level 27 and higher (current min is 26) [UnusedAttribute]
+app/src/main/AndroidManifest.xml:105: Warning: Attribute showWhenLocked is only used in API level 27 and higher (current min is 26) [UnusedAttribute]
             android:showWhenLocked="true"
             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-D:\ai\项目\01_应用开发\StudyGuard\app-source\app\src\main\AndroidManifest.xml:106: Warning: Attribute turnScreenOn is only used in API level 27 and higher (current min is 26) [UnusedAttribute]
+app/src/main/AndroidManifest.xml:106: Warning: Attribute turnScreenOn is only used in API level 27 and higher (current min is 26) [UnusedAttribute]
             android:turnScreenOn="true"
             ~~~~~~~~~~~~~~~~~~~~~~~~~~~
-D:\ai\项目\01_应用开发\StudyGuard\app-source\app\src\main\AndroidManifest.xml:115: Warning: Attribute showWhenLocked is only used in API level 27 and higher (current min is 26) [UnusedAttribute]
+app/src/main/AndroidManifest.xml:115: Warning: Attribute showWhenLocked is only used in API level 27 and higher (current min is 26) [UnusedAttribute]
             android:showWhenLocked="true"
             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-D:\ai\项目\01_应用开发\StudyGuard\app-source\app\src\main\AndroidManifest.xml:116: Warning: Attribute turnScreenOn is only used in API level 27 and higher (current min is 26) [UnusedAttribute]
+app/src/main/AndroidManifest.xml:116: Warning: Attribute turnScreenOn is only used in API level 27 and higher (current min is 26) [UnusedAttribute]
             android:turnScreenOn="true"
             ~~~~~~~~~~~~~~~~~~~~~~~~~~~
-D:\ai\项目\01_应用开发\StudyGuard\app-source\app\src\main\AndroidManifest.xml:128: Warning: Attribute turnScreenOn is only used in API level 27 and higher (current min is 26) [UnusedAttribute]
+app/src/main/AndroidManifest.xml:128: Warning: Attribute turnScreenOn is only used in API level 27 and higher (current min is 26) [UnusedAttribute]
             android:turnScreenOn="true"
             ~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -53,7 +53,7 @@ D:\ai\项目\01_应用开发\StudyGuard\app-source\app\src\main\AndroidManifest.
    can be unused too, such as the new <tag> element in layouts introduced in
    API 21.
 
-D:\ai\项目\01_应用开发\StudyGuard\app-source\app\src\main\AndroidManifest.xml:125: Warning: Redundant label can be removed [RedundantLabel]
+app/src/main/AndroidManifest.xml:125: Warning: Redundant label can be removed [RedundantLabel]
             android:label="@string/app_name"
             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -62,37 +62,37 @@ D:\ai\项目\01_应用开发\StudyGuard\app-source\app\src\main\AndroidManifest.
    the application tag. Since the application has already specified the same
    label, the label on this activity can be omitted.
 
-D:\ai\项目\01_应用开发\StudyGuard\app-source\gradle\libs.versions.toml:8: Warning: A newer version of androidx.core:core-ktx than 1.17.0 is available: 1.18.0 [GradleDependency]
+gradle/libs.versions.toml:8: Warning: A newer version of androidx.core:core-ktx than 1.17.0 is available: 1.18.0 [GradleDependency]
 coreKtx = "1.17.0"
           ~~~~~~~~
-D:\ai\项目\01_应用开发\StudyGuard\app-source\gradle\libs.versions.toml:9: Warning: A newer version of androidx.activity:activity-compose than 1.8.0 is available: 1.13.0 [GradleDependency]
+gradle/libs.versions.toml:9: Warning: A newer version of androidx.activity:activity-compose than 1.8.0 is available: 1.13.0 [GradleDependency]
 activityCompose = "1.8.0"
                   ~~~~~~~
-D:\ai\项目\01_应用开发\StudyGuard\app-source\gradle\libs.versions.toml:14: Warning: A newer version of androidx.lifecycle:lifecycle-runtime-compose than 2.9.0 is available: 2.9.4 [GradleDependency]
+gradle/libs.versions.toml:14: Warning: A newer version of androidx.lifecycle:lifecycle-runtime-compose than 2.9.0 is available: 2.9.4 [GradleDependency]
 lifecycle = "2.9.0"
             ~~~~~~~
-D:\ai\项目\01_应用开发\StudyGuard\app-source\gradle\libs.versions.toml:14: Warning: A newer version of androidx.lifecycle:lifecycle-runtime-ktx than 2.9.0 is available: 2.9.4 [GradleDependency]
+gradle/libs.versions.toml:14: Warning: A newer version of androidx.lifecycle:lifecycle-runtime-ktx than 2.9.0 is available: 2.9.4 [GradleDependency]
 lifecycle = "2.9.0"
             ~~~~~~~
-D:\ai\项目\01_应用开发\StudyGuard\app-source\gradle\libs.versions.toml:14: Warning: A newer version of androidx.lifecycle:lifecycle-viewmodel-compose than 2.9.0 is available: 2.9.4 [GradleDependency]
+gradle/libs.versions.toml:14: Warning: A newer version of androidx.lifecycle:lifecycle-viewmodel-compose than 2.9.0 is available: 2.9.4 [GradleDependency]
 lifecycle = "2.9.0"
             ~~~~~~~
-D:\ai\项目\01_应用开发\StudyGuard\app-source\gradle\libs.versions.toml:17: Warning: A newer version of androidx.navigation:navigation-compose than 2.8.9 is available: 2.9.0 [GradleDependency]
+gradle/libs.versions.toml:17: Warning: A newer version of androidx.navigation:navigation-compose than 2.8.9 is available: 2.9.0 [GradleDependency]
 navigationCompose = "2.8.9"
                     ~~~~~~~
-D:\ai\项目\01_应用开发\StudyGuard\app-source\gradle\libs.versions.toml:20: Warning: A newer version of androidx.room:room-compiler than 2.7.1 is available: 2.8.4 [GradleDependency]
+gradle/libs.versions.toml:20: Warning: A newer version of androidx.room:room-compiler than 2.7.1 is available: 2.8.4 [GradleDependency]
 room = "2.7.1"
        ~~~~~~~
-D:\ai\项目\01_应用开发\StudyGuard\app-source\gradle\libs.versions.toml:20: Warning: A newer version of androidx.room:room-ktx than 2.7.1 is available: 2.8.4 [GradleDependency]
+gradle/libs.versions.toml:20: Warning: A newer version of androidx.room:room-ktx than 2.7.1 is available: 2.8.4 [GradleDependency]
 room = "2.7.1"
        ~~~~~~~
-D:\ai\项目\01_应用开发\StudyGuard\app-source\gradle\libs.versions.toml:26: Warning: A newer version of androidx.work:work-runtime-ktx than 2.10.1 is available: 2.11.1 [GradleDependency]
+gradle/libs.versions.toml:26: Warning: A newer version of androidx.work:work-runtime-ktx than 2.10.1 is available: 2.11.1 [GradleDependency]
 workmanager = "2.10.1"
               ~~~~~~~~
-D:\ai\项目\01_应用开发\StudyGuard\app-source\gradle\libs.versions.toml:37: Warning: A newer version of androidx.test.ext:junit than 1.1.5 is available: 1.3.0 [GradleDependency]
+gradle/libs.versions.toml:37: Warning: A newer version of androidx.test.ext:junit than 1.1.5 is available: 1.3.0 [GradleDependency]
 junitVersion = "1.1.5"
                ~~~~~~~
-D:\ai\项目\01_应用开发\StudyGuard\app-source\gradle\libs.versions.toml:38: Warning: A newer version of androidx.test.espresso:espresso-core than 3.5.1 is available: 3.7.0 [GradleDependency]
+gradle/libs.versions.toml:38: Warning: A newer version of androidx.test.espresso:espresso-core than 3.5.1 is available: 3.7.0 [GradleDependency]
 espressoCore = "3.5.1"
                ~~~~~~~
 
@@ -103,34 +103,34 @@ espressoCore = "3.5.1"
    However, you may simply not be aware that a more recent version is
    available, and that is what this lint check helps find.
 
-D:\ai\项目\01_应用开发\StudyGuard\app-source\app\src\main\java\com\focusforceplus\app\ui\screens\blocker\AppRuleConfigDialog.kt:67: Hint: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+app/src/main/java/com/focusforceplus/app/ui/screens/blocker/AppRuleConfigDialog.kt:67: Hint: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
     var limitMinutes by remember { mutableStateOf(base.dailyLimitMinutes ?: 30) }
                                    ~~~~~~~~~~~~~~
-D:\ai\项目\01_应用开发\StudyGuard\app-source\app\src\main\java\com\focusforceplus\app\ui\screens\blocker\AppRuleConfigDialog.kt:69: Hint: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+app/src/main/java/com/focusforceplus/app/ui/screens/blocker/AppRuleConfigDialog.kt:69: Hint: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
     var windowStart by remember { mutableStateOf(base.windowStartMinutes ?: 9 * 60) }
                                   ~~~~~~~~~~~~~~
-D:\ai\项目\01_应用开发\StudyGuard\app-source\app\src\main\java\com\focusforceplus\app\ui\screens\blocker\AppRuleConfigDialog.kt:70: Hint: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+app/src/main/java/com/focusforceplus/app/ui/screens/blocker/AppRuleConfigDialog.kt:70: Hint: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
     var windowEnd by remember { mutableStateOf(base.windowEndMinutes ?: 17 * 60) }
                                 ~~~~~~~~~~~~~~
-D:\ai\项目\01_应用开发\StudyGuard\app-source\app\src\main\java\com\focusforceplus\app\ui\screens\routine\CreateRoutineScreen.kt:503: Hint: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+app/src/main/java/com/focusforceplus/app/ui/screens/routine/CreateRoutineScreen.kt:503: Hint: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
     var draggingIndex  by remember { mutableStateOf(-1) }
                                      ~~~~~~~~~~~~~~
-D:\ai\项目\01_应用开发\StudyGuard\app-source\app\src\main\java\com\focusforceplus\app\ui\screens\routine\CreateRoutineScreen.kt:504: Hint: Prefer mutableFloatStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+app/src/main/java/com/focusforceplus/app/ui/screens/routine/CreateRoutineScreen.kt:504: Hint: Prefer mutableFloatStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
     var draggingOffsetY by remember { mutableStateOf(0f) }
                                       ~~~~~~~~~~~~~~
-D:\ai\项目\01_应用开发\StudyGuard\app-source\app\src\main\java\com\focusforceplus\app\ui\screens\focus\FocusListScreen.kt:465: Hint: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+app/src/main/java/com/focusforceplus/app/ui/screens/focus/FocusListScreen.kt:465: Hint: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
     var minutes by remember { mutableStateOf(25) }
                               ~~~~~~~~~~~~~~
-D:\ai\项目\01_应用开发\StudyGuard\app-source\app\src\main\java\com\focusforceplus\app\ui\screens\blocker\GroupEditorDialog.kt:86: Hint: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+app/src/main/java/com/focusforceplus/app/ui/screens/blocker/GroupEditorDialog.kt:86: Hint: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
     var limitMinutes by remember { mutableStateOf(existing?.group?.sharedDailyLimitMinutes ?: 120) }
                                    ~~~~~~~~~~~~~~
-D:\ai\项目\01_应用开发\StudyGuard\app-source\app\src\main\java\com\focusforceplus\app\ui\screens\blocker\GroupEditorDialog.kt:91: Hint: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+app/src/main/java/com/focusforceplus/app/ui/screens/blocker/GroupEditorDialog.kt:91: Hint: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
     var windowStart by remember { mutableStateOf(existing?.group?.windowStartMinutes ?: 9 * 60) }
                                   ~~~~~~~~~~~~~~
-D:\ai\项目\01_应用开发\StudyGuard\app-source\app\src\main\java\com\focusforceplus\app\ui\screens\blocker\GroupEditorDialog.kt:92: Hint: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+app/src/main/java/com/focusforceplus/app/ui/screens/blocker/GroupEditorDialog.kt:92: Hint: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
     var windowEnd by remember { mutableStateOf(existing?.group?.windowEndMinutes ?: 17 * 60) }
                                 ~~~~~~~~~~~~~~
-D:\ai\项目\01_应用开发\StudyGuard\app-source\app\src\main\java\com\focusforceplus\app\ui\screens\todo\TodoListScreen.kt:90: Hint: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+app/src/main/java/com/focusforceplus/app/ui/screens/todo/TodoListScreen.kt:90: Hint: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
     var selectedTab by rememberSaveable { mutableStateOf(0) }
                                           ~~~~~~~~~~~~~~
 
@@ -147,46 +147,46 @@ D:\ai\项目\01_应用开发\StudyGuard\app-source\app\src\main\java\com\focusfo
 
    Vendor: Jetpack Compose
    Identifier: androidx.compose.runtime
-   Feedback: https://issuetracker.google.com/issues/new?component=612128
+   Feedback: http<LOCAL_PATH>
 
-D:\ai\项目\01_应用开发\StudyGuard\app-source\app\src\main\java\com\focusforceplus\app\util\PendingRescheduleTracker.kt:16: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+app/src/main/java/com/focusforceplus/app/util/PendingRescheduleTracker.kt:16: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
         prefs.edit().putLong("time_$routineId", triggerMillis).apply()
         ~~~~~~~~~~~~
-D:\ai\项目\01_应用开发\StudyGuard\app-source\app\src\main\java\com\focusforceplus\app\util\PendingRescheduleTracker.kt:20: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+app/src/main/java/com/focusforceplus/app/util/PendingRescheduleTracker.kt:20: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
         prefs.edit().remove("time_$routineId").apply()
         ~~~~~~~~~~~~
-D:\ai\项目\01_应用开发\StudyGuard\app-source\app\src\main\java\com\focusforceplus\app\util\PermissionHelper.kt:28: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+app/src/main/java/com/focusforceplus/app/util/PermissionHelper.kt:28: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
                 Uri.parse("package:${context.packageName}"),
                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-D:\ai\项目\01_应用开发\StudyGuard\app-source\app\src\main\java\com\focusforceplus\app\util\PermissionHelper.kt:73: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+app/src/main/java/com/focusforceplus/app/util/PermissionHelper.kt:73: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
             .setData(Uri.parse("package:${context.packageName}"))
                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-D:\ai\项目\01_应用开发\StudyGuard\app-source\app\src\main\java\com\focusforceplus\app\util\PermissionHelper.kt:87: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+app/src/main/java/com/focusforceplus/app/util/PermissionHelper.kt:87: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
                     .setData(Uri.parse("package:${context.packageName}")),
                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-D:\ai\项目\01_应用开发\StudyGuard\app-source\app\src\main\java\com\focusforceplus\app\util\PermissionHelper.kt:107: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+app/src/main/java/com/focusforceplus/app/util/PermissionHelper.kt:107: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
                     .setData(Uri.parse("package:${context.packageName}")),
                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-D:\ai\项目\01_应用开发\StudyGuard\app-source\app\src\main\java\com\focusforceplus\app\util\PermissionHelper.kt:139: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+app/src/main/java/com/focusforceplus/app/util/PermissionHelper.kt:139: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
             .setData(Uri.parse("package:${context.packageName}"))
                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-D:\ai\项目\01_应用开发\StudyGuard\app-source\app\src\main\java\com\focusforceplus\app\util\PermissionHelper.kt:150: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+app/src/main/java/com/focusforceplus/app/util/PermissionHelper.kt:150: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
                 .setData(Uri.parse("package:${context.packageName}")),
                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-D:\ai\项目\01_应用开发\StudyGuard\app-source\app\src\main\java\com\focusforceplus\app\util\PermissionHelper.kt:208: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+app/src/main/java/com/focusforceplus/app/util/PermissionHelper.kt:208: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
                 .setData(Uri.parse("package:${context.packageName}")),
                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-D:\ai\项目\01_应用开发\StudyGuard\app-source\app\src\main\java\com\focusforceplus\app\util\PermissionHelper.kt:245: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+app/src/main/java/com/focusforceplus/app/util/PermissionHelper.kt:245: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
         Uri.parse("package:${context.packageName}"),
         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-D:\ai\项目\01_应用开发\StudyGuard\app-source\app\src\main\java\com\focusforceplus\app\ui\screens\settings\SettingsScreen.kt:612: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
-                                        android.net.Uri.parse("https://github.com/karOS555/FocusForcePlus"),
+app/src/main/java/com/focusforceplus/app/ui/screens/settings/SettingsScreen.kt:612: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+                                        android.net.Uri.parse("http<LOCAL_PATH>"),
                                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-D:\ai\项目\01_应用开发\StudyGuard\app-source\app\src\main\java\com\focusforceplus\app\ui\screens\settings\SettingsScreen.kt:627: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
-                                        android.net.Uri.parse("https://github.com/karOS555/FocusForcePlus/releases/latest"),
+app/src/main/java/com/focusforceplus/app/ui/screens/settings/SettingsScreen.kt:627: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+                                        android.net.Uri.parse("http<LOCAL_PATH>"),
                                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-D:\ai\项目\01_应用开发\StudyGuard\app-source\app\src\main\java\com\focusforceplus\app\ui\screens\settings\SettingsScreen.kt:647: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
-                                        android.net.Uri.parse("https://github.com/karOS555/FocusForcePlus/issues/new/choose"),
+app/src/main/java/com/focusforceplus/app/ui/screens/settings/SettingsScreen.kt:647: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+                                        android.net.Uri.parse("http<LOCAL_PATH>"),
                                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
    Explanation for issues of type "UseKtx":

@@ -1,5 +1,7 @@
 package com.focusforceplus.app.study.ui
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -43,6 +45,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
@@ -182,12 +190,27 @@ internal fun SegmentedControl(
     modifier: Modifier = Modifier,
 ) {
     val colors = StudyTheme.colors
+    val position = animateFloatAsState(selected.toFloat(), tween(180), label = "segment-selection")
     Row(
         modifier = modifier
             .fillMaxWidth()
             .border(1.dp, colors.lineSubtle, RoundedCornerShape(6.dp))
             .background(colors.control, RoundedCornerShape(6.dp))
-            .padding(3.dp),
+            .padding(3.dp)
+            .drawBehind {
+                if (selected !in options.indices) return@drawBehind
+                val gap = 3.dp.roundToPx().toFloat()
+                val width = ((size.width - gap * (options.size - 1)) / options.size).coerceAtLeast(0f)
+                val offset = position.value * (width + gap)
+                val left = if (layoutDirection == LayoutDirection.Rtl) size.width - offset - width else offset
+                val stroke = 1.dp.toPx()
+                val radius = CornerRadius(4.dp.toPx())
+                drawRoundRect(colors.surface, Offset(left, 0f), Size(width, size.height), radius)
+                if (width > stroke && size.height > stroke) {
+                    drawRoundRect(colors.lineSubtle, Offset(left + stroke / 2, stroke / 2),
+                        Size(width - stroke, size.height - stroke), radius, style = Stroke(stroke))
+                }
+            },
         horizontalArrangement = Arrangement.spacedBy(3.dp),
     ) {
         options.forEachIndexed { index, label ->
@@ -196,15 +219,6 @@ internal fun SegmentedControl(
                 modifier = Modifier
                     .weight(1f)
                     .heightIn(min = 40.dp)
-                    .then(
-                        if (active) {
-                            Modifier
-                                .background(colors.surface, RoundedCornerShape(4.dp))
-                                .border(1.dp, colors.lineSubtle, RoundedCornerShape(4.dp))
-                        } else {
-                            Modifier
-                        },
-                    )
                     .selectable(selected = active, role = Role.Tab) { onSelect(index) },
                 contentAlignment = Alignment.Center,
             ) {
@@ -398,19 +412,37 @@ internal fun StudyTopBar(title: String, subtitle: String? = null) {
 internal data class StudyNavItem(val label: String, val icon: ImageVector)
 
 @Composable
+private fun Modifier.navIndicator(selected: Boolean): Modifier {
+    val progress = animateFloatAsState(if (selected) 1f else 0f, tween(160), label = "nav-indicator")
+    val color = StudyTheme.colors.accentSoft
+    return drawBehind {
+        val fraction = progress.value
+        if (fraction > 0f) {
+            val inset = size.width * 0.12f * (1f - fraction)
+            drawRoundRect(
+                color = color.copy(alpha = color.alpha * fraction),
+                topLeft = Offset(inset, 0f),
+                size = Size(size.width - 2 * inset, size.height),
+                cornerRadius = CornerRadius(6.dp.toPx()),
+            )
+        }
+    }
+}
+
+@Composable
 private fun NavCell(item: StudyNavItem, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val colors = StudyTheme.colors
     Column(
         modifier = modifier
             .heightIn(min = 56.dp)
-            .clickable(onClick = onClick)
+            .selectable(selected = selected, role = Role.Tab, onClick = onClick)
             .padding(vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
         Box(
             modifier = Modifier
-                .background(if (selected) colors.accentSoft else Color.Transparent, RoundedCornerShape(6.dp))
+                .navIndicator(selected)
                 .padding(horizontal = 16.dp, vertical = 3.dp),
             contentAlignment = Alignment.Center,
         ) {
@@ -474,13 +506,13 @@ internal fun StudyRail(
                     modifier = Modifier
                         .fillMaxWidth()
                         .then(anchorFor(index))
-                        .clickable { onSelect(index) }
+                        .selectable(selected = selected == index, role = Role.Tab) { onSelect(index) }
                         .padding(vertical = 10.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Box(
                         modifier = Modifier
-                            .background(if (selected == index) colors.accentSoft else Color.Transparent, RoundedCornerShape(6.dp))
+                            .navIndicator(selected == index)
                             .padding(horizontal = 14.dp, vertical = 4.dp),
                     ) {
                         Icon(
@@ -512,20 +544,20 @@ internal fun ProgressBar(
     height: Dp = 4.dp,
 ) {
     val colors = StudyTheme.colors
+    val progress = animateFloatAsState(fraction.coerceIn(0f, 1f), tween(180), label = "study-progress")
+    val fill = color ?: colors.accent
     Box(
         modifier
             .fillMaxWidth()
             .height(height)
             .clip(CircleShape)
-            .background(colors.control),
-    ) {
-        Box(
-            Modifier
-                .fillMaxWidth(fraction.coerceIn(0f, 1f))
-                .fillMaxHeight()
-                .background(color ?: colors.accent),
-        )
-    }
+            .drawBehind {
+                drawRect(colors.control)
+                val width = size.width * progress.value
+                val left = if (layoutDirection == LayoutDirection.Rtl) size.width - width else 0f
+                drawRect(fill, topLeft = Offset(left, 0f), size = Size(width, size.height))
+            },
+    )
 }
 
 @Composable

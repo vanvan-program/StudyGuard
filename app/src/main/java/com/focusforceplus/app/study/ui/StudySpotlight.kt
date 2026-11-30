@@ -146,7 +146,8 @@ internal class SpotlightAnchorState {
  * 页面重排、旋转、分屏、折叠屏展开后都会自动更新，不需要写死坐标。
  */
 @Composable
-internal fun Modifier.spotlightAnchor(anchors: SpotlightAnchorState, key: String): Modifier {
+internal fun Modifier.spotlightAnchor(anchors: SpotlightAnchorState?, key: String): Modifier {
+    if (anchors == null) return this
     DisposableEffect(anchors, key) {
         onDispose { anchors.remove(key) }
     }

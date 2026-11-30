@@ -1,3 +1,26 @@
 # Preserve exact third-party evidence bytes and their recorded SHA-256 values.
 third_party/poms/** -text -whitespace
 gradlew text eol=lf
+/docs/studyguard/evidence export-ignore
+/docs/studyguard/screenshots export-ignore
+
+# Local credentials and raw runtime artifacts are excluded from source exports.
+.env export-ignore
+.env.* export-ignore
+.env.example -export-ignore
+.env.sample -export-ignore
+.env.template -export-ignore
+local.properties export-ignore
+signing.properties export-ignore
+keystore.properties export-ignore
+sync.settings.json export-ignore
+security.json export-ignore
+adbkey export-ignore
+*.keystore export-ignore
+*.jks export-ignore
+*.p12 export-ignore
+*.pfx export-ignore
+*.pem export-ignore
+*.key export-ignore
+*.log export-ignore
+*.jsonl export-ignore

@@ -18,8 +18,8 @@ android {
         applicationId = "io.studyguard.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 17
-        versionName = "0.3.8"
+        versionCode = 18
+        versionName = "0.3.9"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -45,6 +45,12 @@ android {
         .takeIf { it.isFile }
         ?: System.getenv("ANDROID_USER_HOME")
             ?.let { dir -> file(dir).resolve("debug.keystore").takeIf { it.isFile } }
+    val releaseKeystore = providers.environmentVariable("KEYSTORE_FILE").orNull
+    val useLegacySigning = providers.gradleProperty("studyGuardUseLegacySigning")
+        .map(String::toBoolean).getOrElse(false)
+    require(!useLegacySigning || localCompatKeystore != null) {
+        "The legacy upgrade test requires the workspace compatibility keystore."
+    }
 
     signingConfigs {
         localCompatKeystore?.let { ks ->
@@ -53,19 +59,11 @@ android {
             }
         }
         create("release") {
-            // Populated from environment variables in CI (see .github/workflows/release.yml),
-            // or falls back locally to the workspace debug keystore so overwrite-installs keep matching signatures.
-            val ciKeystore = System.getenv("KEYSTORE_FILE")
-            if (ciKeystore != null) {
-                storeFile = file(ciKeystore)
+            if (releaseKeystore != null) {
+                storeFile = file(releaseKeystore)
                 storePassword = System.getenv("KEYSTORE_PASSWORD")
                 keyAlias = System.getenv("KEY_ALIAS")
                 keyPassword = System.getenv("KEY_PASSWORD")
-            } else if (localCompatKeystore != null) {
-                storeFile = localCompatKeystore
-                storePassword = "android"
-                keyAlias = "androiddebugkey"
-                keyPassword = "android"
             }
         }
     }
@@ -78,11 +76,10 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            // Sign with CI release keystore when provided, or local compat keystore when present; otherwise unsigned.
-            signingConfig = if (System.getenv("KEYSTORE_FILE") != null || localCompatKeystore != null) {
-                signingConfigs.getByName("release")
-            } else {
-                null
+            signingConfig = when {
+                releaseKeystore != null -> signingConfigs.getByName("release")
+                useLegacySigning -> signingConfigs.getByName("debug")
+                else -> null
             }
         }
     }

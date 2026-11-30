@@ -6,6 +6,10 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Upsert
 import androidx.room.Update
+import com.focusforceplus.app.study.core.StatisticsEvent
+import com.focusforceplus.app.study.core.StatisticsSegment
+import com.focusforceplus.app.study.core.StatisticsSession
+import com.focusforceplus.app.study.core.StatisticsTask
 import kotlinx.coroutines.flow.Flow
 
 data class TaskStudyTime(val taskId: Long, val effectiveMs: Long)
@@ -96,6 +100,18 @@ interface StudyDao {
 
     @Query("SELECT * FROM study_segments ORDER BY startedWall")
     fun segments(): Flow<List<StudySegment>>
+
+    @Query("SELECT day, subject, durationMs FROM study_segments")
+    suspend fun statisticsSegments(): List<StatisticsSegment>
+
+    @Query("SELECT day, subject, isCompleted AS completed FROM study_tasks")
+    fun statisticsTasks(): Flow<List<StatisticsTask>>
+
+    @Query("SELECT id, subject, state, endedWall FROM study_sessions ORDER BY id")
+    fun statisticsSessions(): Flow<List<StatisticsSession>>
+
+    @Query("SELECT id, sessionId, kind, atWall, detail FROM study_events")
+    fun statisticsEvents(): Flow<List<StatisticsEvent>>
 
     @Query("SELECT * FROM study_segments WHERE day = :day")
     suspend fun segmentsForDay(day: String): List<StudySegment>

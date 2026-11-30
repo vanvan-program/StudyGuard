@@ -6,13 +6,8 @@ $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path $PSScriptRoot -Parent
 $toolsRoot = Join-Path (Split-Path (Split-Path $projectRoot -Parent) -Parent) '.tools'
 if (-not $env:JAVA_HOME) {
-    $jdkCandidates = @('C:\Program Files\Microsoft\jdk-21.0.7.6-hotspot', 'C:\Program Files\Android\Android Studio\jbr')
-    foreach ($candidate in $jdkCandidates) {
-        if (Test-Path -LiteralPath (Join-Path $candidate 'bin\java.exe')) {
-            $env:JAVA_HOME = $candidate
-            break
-        }
-    }
+    $java = Get-Command java.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($java) { $env:JAVA_HOME = Split-Path (Split-Path $java.Source -Parent) -Parent }
 }
 if (-not $env:ANDROID_HOME -and (Test-Path -LiteralPath (Join-Path $toolsRoot 'android-sdk'))) {
     $env:ANDROID_HOME = Join-Path $toolsRoot 'android-sdk'

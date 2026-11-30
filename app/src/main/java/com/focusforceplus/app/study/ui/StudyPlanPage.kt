@@ -21,7 +21,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,14 +39,13 @@ import com.focusforceplus.app.study.data.StudyTask
 import java.time.LocalDate
 
 @Composable
-internal fun PlanPage(viewModel: StudyViewModel, onStudy: (StudyTask) -> Unit) {
-    val stored by viewModel.profile.collectAsState()
-    val draft by viewModel.draft.collectAsState()
-    val generatedFor by viewModel.generatedFor.collectAsState()
-    val tasks by viewModel.tasks.collectAsState()
-    val taskTimes by viewModel.taskStudyTimes.collectAsState()
-    val session by viewModel.runtime.current.collectAsState()
-    val busy by viewModel.busy.collectAsState()
+internal fun PlanPage(viewModel: StudyViewModel, sessionActive: Boolean, onStudy: (StudyTask, Long) -> Unit) {
+    val stored by viewModel.profile.collectAsStateWithLifecycle()
+    val draft by viewModel.draft.collectAsStateWithLifecycle()
+    val generatedFor by viewModel.generatedFor.collectAsStateWithLifecycle()
+    val tasks by viewModel.tasks.collectAsStateWithLifecycle()
+    val taskTimes by viewModel.taskStudyTimes.collectAsStateWithLifecycle()
+    val busy by viewModel.busy.collectAsStateWithLifecycle()
     val colors = StudyTheme.colors
     val profile = stored ?: StudyProfile()
     var goal by rememberSaveable(stored?.goal) { mutableStateOf(profile.goal) }
@@ -284,7 +283,7 @@ internal fun PlanPage(viewModel: StudyViewModel, onStudy: (StudyTask) -> Unit) {
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    if (!row.isCompleted && session == null) StudyTextAction("开始学习", { onStudy(row) })
+                    if (!row.isCompleted && !sessionActive) StudyTextAction("开始学习", { onStudy(row, taskTimes[row.id] ?: 0L) })
                     StudyTextAction("编辑与改期", { editing = row })
                     StudyTextAction("删除任务", { viewModel.deleteTask(row) }, tone = StudyTone.Danger)
                 }

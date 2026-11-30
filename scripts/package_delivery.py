@@ -13,6 +13,7 @@ from pathlib import Path
 root = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--output", type=Path, default=root.parent / "deliverables")
+parser.add_argument("--include-qa-apks", action="store_true", help="Include debug APKs in a local QA delivery")
 args = parser.parse_args()
 delivery = args.output.resolve()
 if delivery == root or root in delivery.parents:
@@ -36,9 +37,12 @@ version = version_match.group(1)
 delivery.mkdir(parents=True, exist_ok=True)
 artifacts = {
     f"StudyGuard-{version}-release.apk": root / "app/build/outputs/apk/release/app-release.apk",
-    f"StudyGuard-{version}-debug.apk": root / "app/build/outputs/apk/debug/app-debug.apk",
-    f"StudyGuard-{version}-debug-androidTest.apk": root / "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk",
 }
+if args.include_qa_apks:
+    artifacts.update({
+        f"StudyGuard-{version}-debug.apk": root / "app/build/outputs/apk/debug/app-debug.apk",
+        f"StudyGuard-{version}-debug-androidTest.apk": root / "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk",
+    })
 for name, source in artifacts.items():
     if not source.is_file():
         raise FileNotFoundError(source)

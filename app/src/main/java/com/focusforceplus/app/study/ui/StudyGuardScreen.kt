@@ -26,7 +26,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -40,6 +40,20 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import com.focusforceplus.app.study.core.studyDurationLabel
 
+private val studyTabs = listOf(
+    StudyNavItem("学习", Icons.AutoMirrored.Outlined.MenuBook),
+    StudyNavItem("计划", Icons.Outlined.CheckCircle),
+    StudyNavItem("统计", Icons.Outlined.BarChart),
+    StudyNavItem("设置", Icons.Outlined.Settings),
+)
+private val tabTitles = listOf("StudyGuard", "学习计划", "学习记录", "设置与权限")
+private val tabSubtitles = listOf(
+    "本地监督 · 数据只保存在本机",
+    "本地规则草案 · 未连接在线 AI",
+    "只统计已保存的有效学习区间",
+    "权限、应用与数据",
+)
+
 @Composable
 fun StudyGuardScreen(
     viewModel: StudyViewModel,
@@ -50,18 +64,17 @@ fun StudyGuardScreen(
 ) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var startDraft by rememberSaveable { mutableStateOf(StudyStartDraft()) }
-    val review by viewModel.pendingTaskReview.collectAsState()
-    val taskTimes by viewModel.taskStudyTimes.collectAsState()
+    val review by viewModel.pendingTaskReview.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
-    val message by viewModel.message.collectAsState()
+    val message by viewModel.message.collectAsStateWithLifecycle()
     val colors = StudyTheme.colors
     val context = LocalContext.current
-    val session by viewModel.runtime.current.collectAsState()
+    val sessionActive by viewModel.sessionActive.collectAsStateWithLifecycle()
     val anchors = remember { SpotlightAnchorState() }
     var spotlightVisible by remember { mutableStateOf(!SpotlightStore.isDone(context)) }
     val learningListState = rememberLazyListState()
     val tabAnchor: @Composable (Int) -> Modifier = { index ->
-        if (index == 2) Modifier.spotlightAnchor(anchors, "spotlight-statistics") else Modifier
+        if (spotlightVisible && index == 2) Modifier.spotlightAnchor(anchors, "spotlight-statistics") else Modifier
     }
     LaunchedEffect(message) {
         message?.let {
@@ -69,31 +82,18 @@ fun StudyGuardScreen(
             viewModel.message.value = null
         }
     }
-    val items = listOf(
-        StudyNavItem("学习", Icons.AutoMirrored.Outlined.MenuBook),
-        StudyNavItem("计划", Icons.Outlined.CheckCircle),
-        StudyNavItem("统计", Icons.Outlined.BarChart),
-        StudyNavItem("设置", Icons.Outlined.Settings),
-    )
-    val titles = listOf("StudyGuard", "学习计划", "学习记录", "设置与权限")
-    val subtitles = listOf(
-        "本地监督 · 数据只保存在本机",
-        "本地规则草案 · 未连接在线 AI",
-        "只统计已保存的有效学习区间",
-        "权限、应用与数据",
-    )
     BoxWithConstraints(modifier = Modifier.fillMaxSize().background(colors.canvas)) {
         val expanded = maxWidth >= 840.dp
-        val guideShowing = spotlightVisible && tab == 0 && session == null
+        val guideShowing = spotlightVisible && tab == 0 && !sessionActive
         Row(
             Modifier
                 .fillMaxSize()
                 // 引导期间把背景页面移出无障碍树：读屏焦点只落在气泡与“跳过”上。
                 .then(if (guideShowing) Modifier.clearAndSetSemantics { } else Modifier),
         ) {
-            if (expanded) StudyRail(items, tab, { tab = it }, anchorFor = tabAnchor)
+            if (expanded) StudyRail(studyTabs, tab, { tab = it }, anchorFor = tabAnchor)
             Column(Modifier.weight(1f).fillMaxHeight()) {
-                StudyTopBar(titles[tab], subtitles[tab])
+                StudyTopBar(tabTitles[tab], tabSubtitles[tab])
                 Box(Modifier.weight(1f)) {
                     Box(
                         modifier = Modifier.fillMaxSize(),
@@ -109,10 +109,10 @@ fun StudyGuardScreen(
                                     onPlan = { tab = 1 },
                                     onSettings = { tab = 3 },
                                     listState = learningListState,
-                                    anchors = anchors,
+                                    anchors = anchors.takeIf { guideShowing },
                                 )
-                                1 -> PlanPage(viewModel) { task ->
-                                    startDraft = StudyStartDraft.forTask(task, taskTimes[task.id] ?: 0L)
+                                1 -> PlanPage(viewModel, sessionActive) { task, creditedMs ->
+                                    startDraft = StudyStartDraft.forTask(task, creditedMs)
                                     tab = 0
                                 }
                                 2 -> StudyStatisticsPage(viewModel, onStart = { tab = 0 }, onPlan = { tab = 1 })
@@ -121,6 +121,7 @@ fun StudyGuardScreen(
                                     onUsageSettings,
                                     onAccessibilitySettings,
                                     onNotifications,
+                                    sessionActive,
                                     onLegacyTools,
                                     onReplaySpotlight = {
                                         SpotlightStore.reset(context)
@@ -145,7 +146,7 @@ fun StudyGuardScreen(
                         ) { Text(data.visuals.message, style = MaterialTheme.typography.bodyMedium) }
                     }
                 }
-                if (!expanded) StudyBottomBar(items, tab, { tab = it }, anchorFor = tabAnchor)
+                if (!expanded) StudyBottomBar(studyTabs, tab, { tab = it }, anchorFor = tabAnchor)
             }
         }
         if (guideShowing) {
@@ -158,7 +159,8 @@ fun StudyGuardScreen(
                 },
             )
         }
-        review?.takeIf { session == null }?.let { pending ->
+        review?.takeIf { !sessionActive }?.let { pending ->
+            val taskTimes by viewModel.taskStudyTimes.collectAsStateWithLifecycle()
             fun choose(complete: Boolean) {
                 viewModel.reviewTask(pending, complete)
                 if (startDraft.taskId == pending.taskId) startDraft = StudyStartDraft()

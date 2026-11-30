@@ -13,10 +13,6 @@ import com.focusforceplus.app.study.backup.StudyBackupCodec
 import com.focusforceplus.app.study.backup.VerifiedStudyBackup
 import androidx.room.withTransaction
 import com.focusforceplus.app.study.core.StatisticsFilter
-import com.focusforceplus.app.study.core.StatisticsSegment
-import com.focusforceplus.app.study.core.StatisticsTask
-import com.focusforceplus.app.study.core.StatisticsSession
-import com.focusforceplus.app.study.core.StatisticsEvent
 import com.focusforceplus.app.study.core.StudyStatistics
 import com.focusforceplus.app.study.core.throttleWhile
 import com.focusforceplus.app.study.data.StudyProfile
@@ -34,6 +30,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
@@ -63,28 +60,26 @@ class StudyViewModel @Inject constructor(
     fun reviewTask(review: PendingTaskReview, complete: Boolean) = action { repository.reviewTask(review, complete) }
     val summaries = repository.dao.summaries().stateIn(viewModelScope, sharing, emptyList())
     val statisticsFilter = MutableStateFlow(StatisticsFilter())
-    private val throttledSegments = repository.dao.segments().throttleWhile(
-        intervalMs = 5_000L,
-        shouldThrottle = runtime.current.map { it?.state == "RUNNING" },
-        initialThrottling = runtime.current.value?.state == "RUNNING",
-        elapsedMs = { SystemClock.elapsedRealtime() },
-    )
-    private val statisticsSource = combine(
-        throttledSegments,
-        repository.dao.tasks(),
-        repository.dao.sessions(),
-        repository.dao.recentEvents(),
-    ) { storedSegments, storedTasks, storedSessions, storedEvents ->
-        StatisticsSource(storedSegments, storedTasks, storedSessions, storedEvents)
-    }
-    val statistics = combine(statisticsSource, statisticsFilter) { source, filter ->
-        StudyStatistics.calculate(
-            filter,
-            source.segments.map { StatisticsSegment(it.day, it.subject, it.durationMs) },
-            source.tasks.map { StatisticsTask(it.day, it.subject, it.isCompleted) },
-            source.sessions.map { StatisticsSession(it.id, it.subject, it.state, it.endedWall) },
-            source.events.map { StatisticsEvent(it.id, it.sessionId, it.kind, it.atWall, it.detail) },
+    val sessionActive = runtime.current.map { it != null }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, runtime.current.value != null)
+    // Coalesce table invalidations before reading history during a running session.
+    private val statisticsSegments = repository.database.invalidationTracker.createFlow("study_segments")
+        .throttleWhile(
+            intervalMs = 5_000L,
+            shouldThrottle = runtime.current.map { it?.state == "RUNNING" },
+            initialThrottling = runtime.current.value?.state == "RUNNING",
+            elapsedMs = { SystemClock.elapsedRealtime() },
         )
+        .map { repository.dao.statisticsSegments() }
+
+    val statistics = combine(
+        statisticsSegments,
+        repository.dao.statisticsTasks().distinctUntilChanged(),
+        repository.dao.statisticsSessions().distinctUntilChanged(),
+        repository.dao.statisticsEvents(),
+        statisticsFilter,
+    ) { segments, tasks, sessions, events, filter ->
+        StudyStatistics.calculate(filter, segments, tasks, sessions, events)
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, sharing, null)
     val apps = MutableStateFlow<List<InstalledApp>>(emptyList())
     val appsLoading = MutableStateFlow(false)
@@ -112,9 +107,10 @@ class StudyViewModel @Inject constructor(
         appsLoading.value = true
         action {
             try {
-                val protected = runtime.protectedPackages()
-                apps.value = installedApps.getInstalledApps(forceRefresh)
-                    .filter { it.packageName !in protected }
+                apps.value = withContext(Dispatchers.IO) {
+                    val protected = runtime.protectedPackages()
+                    installedApps.getInstalledApps(forceRefresh).filter { it.packageName !in protected }
+                }
             } finally {
                 appsLoading.value = false
             }
@@ -363,10 +359,3 @@ data class RestorePreview(val backup: VerifiedStudyBackup, val localTasks: Int, 
 
 internal fun StudyProfile.samePlanAs(other: StudyProfile) = goal == other.goal && subjects == other.subjects &&
     examDay == other.examDay && dailyMinutes == other.dailyMinutes && progressPercent == other.progressPercent
-
-private data class StatisticsSource(
-    val segments: List<com.focusforceplus.app.study.data.StudySegment>,
-    val tasks: List<StudyTask>,
-    val sessions: List<com.focusforceplus.app.study.data.StudySession>,
-    val events: List<com.focusforceplus.app.study.data.StudyEvent>,
-)

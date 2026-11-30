@@ -4,6 +4,12 @@
 最初开发分支 `studyguard/development`。2026-11-20 整理为独立仓库 [vanvan-program/StudyGuard](https://github.com/vanvan-program/StudyGuard)，公开分支为 `main`。以下旧版记录按对应日期和版本理解。
 原始LICENSE、已有版权和归属文件保留；原README移至UPSTREAM_README.md。
 
+## 0.3.9（2026-11-30）
+
+- 学习计时更新集中在计时区域。统计页合并学习分段的连续写入，暂停时刷新累计时长。设置页在打开应用选择器时加载清单。
+- 导航选中背景、学习模式、统计周期和进度条加入短过渡。选项的触摸位置保持固定。
+- 正式发行提供 Release APK、源码、校验清单和验证报告。源码附件排除原始设备日志和测试截图。[本版验证报告](docs/studyguard/VALIDATION-0.3.9.md)
+
 ## 0.3.8（2026-11-21）
 
 - 设置新增应用内更新，可选 GitHub 官方和两个国内加速源，也可在超时、出错或持续低速时自动换源。下载后校验 APK，再交给系统安装。

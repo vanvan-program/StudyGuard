@@ -27,7 +27,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -56,10 +56,10 @@ import java.time.format.DateTimeFormatter
 
 @Composable
 internal fun StudyStatisticsPage(viewModel: StudyViewModel, onStart: () -> Unit, onPlan: () -> Unit) {
-    val result by viewModel.statistics.collectAsState()
-    val filter by viewModel.statisticsFilter.collectAsState()
-    val summaries by viewModel.summaries.collectAsState()
-    val busy by viewModel.busy.collectAsState()
+    val result by viewModel.statistics.collectAsStateWithLifecycle()
+    val filter by viewModel.statisticsFilter.collectAsStateWithLifecycle()
+    val summaries by viewModel.summaries.collectAsStateWithLifecycle()
+    val busy by viewModel.busy.collectAsStateWithLifecycle()
     val colors = StudyTheme.colors
     var subjectMenu by remember { mutableStateOf(false) }
     var showDefinitions by rememberSaveable { mutableStateOf(false) }
